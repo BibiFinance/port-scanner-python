@@ -1,48 +1,45 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, redirect, render_template, request, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-from src.db import USERS # On importe le dictionnaire de db.py
+
+from src.services.users import add_user, get_user_password, user_exists
 
 auth_blueprint = Blueprint("auth", __name__)
 
-# ÉTAPE 2 : Inscription
+
 @auth_blueprint.get("/register")
 def register_page():
     return render_template("register.html")
+
 
 @auth_blueprint.post("/register")
 def post_register():
     form = request.form.to_dict()
     username = form.get("username")
-    password = form.get("password")
-
-    # Vérifier si l'utilisateur existe déjà
-    if username in USERS:
+    if user_exists(username):
+        print("user already exists")
         return redirect(url_for("auth.register_page"))
 
-    # Hachage et stockage
+    password = form.get("password")
     secure_password = generate_password_hash(password)
-    USERS[username] = secure_password
-    
+    add_user(username, secure_password)
     return redirect(url_for("auth.login_page"))
 
-# ÉTAPE 3 : Connexion
+
 @auth_blueprint.get("/login")
 def login_page():
     return render_template("login.html")
+
 
 @auth_blueprint.post("/login")
 def post_login():
     form = request.form.to_dict()
     username = form.get("username")
-    password = form.get("password")
-
-    # Vérifier si l'utilisateur existe
-    if username not in USERS:
+    if not user_exists(username):
         return redirect(url_for("auth.login_page"))
 
-    # Comparer le mot de passe haché
-    secure_password = USERS[username]
+    secure_password = get_user_password(username)
+    password = form.get("password")
     if check_password_hash(secure_password, password):
-        return redirect(url_for("forms.home")) # Redirection vers l'accueil
+        return redirect(url_for("forms.home"))
     else:
         return redirect(url_for("auth.login_page"))
