@@ -1,4 +1,4 @@
-from src.db import get_connection
+from src.db import get_db_connection
 
 
 def user_exists(username):

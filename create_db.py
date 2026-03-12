@@ -1,6 +1,6 @@
 import sqlite3
 
-DB_PATH = "users.sqlite"
+DB_PATH = "db.sqlite"
 
 
 def create_database():
@@ -9,12 +9,12 @@ def create_database():
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS user (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT UNIQUE NOT NULL,
-                password TEXT NOT NULL
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                username TEXT NOT NULL UNIQUE,
+                password TEXT NOT NULL,
+                created_at TEXT NOT NULL
             )
         """)
+
         conn.commit()
     print(f"'{DB_PATH}' created")
 
